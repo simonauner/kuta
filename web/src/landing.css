@@ -27,6 +27,11 @@ a {
   color: inherit;
   text-decoration: none;
 }
+.feature-copy p a,
+.more-grid p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 a:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 6px;
