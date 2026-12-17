@@ -95,14 +95,11 @@ public class GarminTests(KutaFactory factory) : IClassFixture<KutaFactory>
             Assert.Equal(0, await conn.ExecuteScalarAsync<int>("select count(*)::int from garmin_files where user_id = @userId", new { userId }));
             var activity = await conn.QuerySingleAsync<(Guid Id, string Privacy, string Device, string Title, bool Unreviewed)>(
                 "select id, privacy, device, title, reviewed_at is null from activities where user_id = @userId and source = 'garmin'", new { userId });
-            Assert.Equal(("private", "Forerunner 965", "Morning Run", true),
+            // Garmin activities get the owner's default privacy like any other import.
+            Assert.Equal(("followers", "Forerunner 965", "Morning Run", true),
                 (activity.Privacy, activity.Device, activity.Title, activity.Unreviewed));
             Assert.Equal([shoe], await conn.QueryAsync<Guid>(
                 "select equipment_id from activity_equipment where activity_id = @id", new { id = activity.Id }));
-            // Privacy policy: Garmin activities are not shared until Garmin has had 30 days' notice of showing them to others.
-            var error = await Assert.ThrowsAsync<PostgresException>(() => conn.ExecuteAsync(
-                "update activities set privacy = 'followers' where id = @id", new { id = activity.Id }));
-            Assert.Equal(PostgresErrorCodes.CheckViolation, error.SqlState);
         }
         finally { await conn.ExecuteAsync("delete from auth.users where id = @userId", new { userId }); }
     }

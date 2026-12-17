@@ -23,7 +23,7 @@ public class GroupsTests(KutaFactory factory) : IClassFixture<KutaFactory>
             """, new { group, user, accepted, share, acceptedAt }, tx);
 
     [Fact]
-    public async Task Leaderboard_counts_sharing_members_in_the_groups_week_without_Garmin_or_blockers()
+    public async Task Leaderboard_counts_sharing_members_in_the_groups_week_without_blockers()
     {
         var ct = TestContext.Current.CancellationToken;
         await using var conn = await factory.Services.GetRequiredService<NpgsqlDataSource>().OpenConnectionAsync(ct);
@@ -53,10 +53,10 @@ public class GroupsTests(KutaFactory factory) : IClassFixture<KutaFactory>
             (await Groups.ReadLeaderboardAsync(conn, viewer, group, sportGroup, metric, week, now, ct))?.Rows
                 .ToDictionary(r => r.UserId, r => r.Value);
 
-        Assert.Equal(new() { [sharing] = 5000, [admin] = 4000 }, await Board(admin, "running", "distance"));
-        // Garmin activities are left out, so the leaderboard needs no Garmin attribution yet.
-        Assert.False((await Groups.ReadLeaderboardAsync(conn, admin, group, "running", "distance", null, now, ct))!.GarminData);
-        Assert.Equal(new() { [sharing] = 2, [admin] = 1 }, await Board(silent, null, "count"));
+        Assert.Equal(new() { [sharing] = 15000, [admin] = 4000 }, await Board(admin, "running", "distance"));
+        // Garmin activities count, so the leaderboard needs Garmin's attribution.
+        Assert.True((await Groups.ReadLeaderboardAsync(conn, admin, group, "running", "distance", null, now, ct))!.GarminData);
+        Assert.Equal(new() { [sharing] = 3, [admin] = 1 }, await Board(silent, null, "count"));
         Assert.Equal(new() { [sharing] = 20000, [admin] = 0 }, await Board(admin, "cycling", "distance"));
         // Any day of the week gives the week from Monday.
         var board = await Groups.ReadLeaderboardAsync(conn, admin, group, "running", "distance", new DateOnly(2026, 3, 18), now, ct);
@@ -129,16 +129,16 @@ public class GroupsTests(KutaFactory factory) : IClassFixture<KutaFactory>
             """, new { group }, tx);
         var goal = await Read(admin);
         // Each goal has its own sport, metric and period: the weekly count for all sports (from Monday March 9) has the
-        // two cycling activities that week, not the Garmin one, and one of them is the viewer's.
+        // three cycling activities that week, one of them the viewer's.
         var weekly = (await Groups.ReadGoalsAsync(conn, admin, group, "Europe/Stockholm", now, ct))[1];
-        Assert.Equal((new DateOnly(2026, 3, 9), 2d, 1d, true), (weekly.Progress.Current.Start, weekly.Progress.Current.Value,
+        Assert.Equal((new DateOnly(2026, 3, 9), 3d, 1d, true), (weekly.Progress.Current.Start, weekly.Progress.Current.Value,
             weekly.OwnValue, weekly.Progress.Current.Achieved));
-        Assert.Equal((new DateOnly(2026, 3, 1), 9000d, true, 4000d), (goal.Progress.Current.Start, goal.Progress.Current.Value,
+        Assert.Equal((new DateOnly(2026, 3, 1), 19000d, true, 4000d), (goal.Progress.Current.Start, goal.Progress.Current.Value,
             goal.Progress.Current.Achieved, goal.OwnValue));
         Assert.Equal((6000d, false, 1), (goal.Progress.Previous!.Value, goal.Progress.Previous.Achieved, goal.Progress.Streak));
-        Assert.False(goal.Progress.GarminData);
+        Assert.True(goal.Progress.GarminData);
         // A member who doesn't share still sees the total but contributes nothing.
-        Assert.Equal((9000d, 0d), ((await Read(silent)).Progress.Current.Value, (await Read(silent)).OwnValue));
+        Assert.Equal((19000d, 0d), ((await Read(silent)).Progress.Current.Value, (await Read(silent)).OwnValue));
         // Like the leaderboard, a member who blocked the viewer is left out of the viewer's total.
         await conn.ExecuteAsync("insert into follow_blocks (blocker_id, blocked_id) values (@sharing, @admin)", new { sharing, admin }, tx);
         Assert.Equal(4000d, (await Read(admin)).Progress.Current.Value);

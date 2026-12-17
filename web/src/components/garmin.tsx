@@ -93,7 +93,7 @@ export function GarminConnect() {
         <>
           <p>{t('garmin.connected')}</p>
           {!activityExport && <p className="text-destructive">{t('garmin.noActivityExport')}</p>}
-          <p className="text-muted-foreground">{t('garmin.privateForNow')}</p>
+          <p className="text-muted-foreground">{t('garmin.visibility')}</p>
           <Button
             variant="secondary-outline"
             onClick={() => {
@@ -107,7 +107,7 @@ export function GarminConnect() {
       ) : available ? (
         <>
           <p className="text-muted-foreground">{t('garmin.description')}</p>
-          <p className="text-muted-foreground">{t('garmin.privateForNow')}</p>
+          <p className="text-muted-foreground">{t('garmin.visibility')}</p>
           <Button disabled={connect.isPending} onClick={() => connect.mutate()}>
             {t('garmin.connect')}
           </Button>

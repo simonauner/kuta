@@ -156,8 +156,7 @@ Medlemskap ger ingen läsrätt till pass; `SocialEndpoints.CanRead` är oförän
 ser varandra och en veckotopplista per sportgrupp och mått (distans, tid eller antal pass) över
 medlemmar som själva slagit på **Dela mina summor** (av som standard, ett val per grupp).
 Summorna räknas som statistiken (`SportGroups.Effective`, multisportdelar per sportgrupp) från alla
-medlemmens pass, även privata, men aldrig pass med `source = 'garmin'`, som inte får visas för
-andra förrän Garmin fått besked om det (se Garmin Connect, Synlighet). Veckan börjar på måndag i gruppens tidszon, som sätts när gruppen
+medlemmens pass, även privata; Garmin-pass märks enligt Garmin Connect, Synlighet. Veckan börjar på måndag i gruppens tidszon, som sätts när gruppen
 skapas, så topplistan är densamma för alla. En medlem som blockerat tittaren syns varken i
 medlemslistan eller topplistan. Gränser: högst 100 medlemmar per grupp och 20 grupper (inklusive
 förfrågningar) per användare; uppslag av en länk har samma rate limit som profillänkar och
@@ -269,7 +268,7 @@ synlighetsval med standardvalet. Andras pass påverkas inte. Standardvalet och
 massändringen sparas atomiskt via `PUT /api/me/activity-privacy`
 (`{ privacy: "private" | "followers" | "public", applyToAll?: boolean }`, CSRF krävs).
 `GET /api/me` returnerar `defaultActivityPrivacy`, som även ingår i exportens
-`profile.json`, och `activitiesWithOtherPrivacy`, antalet egna pass (utom Garmin-pass)
+`profile.json`, och `activitiesWithOtherPrivacy`, antalet egna pass
 med annan synlighet. Bekräftelsen visar antalet och att de individuella valen inte går
 att återställa i ett svep. När alla redan har standardvalet är knappen inaktiv och visar en bock efter
 knappen; det gäller även utan pass. Migrering 015 lägger till `users.default_activity_privacy`.
@@ -715,7 +714,7 @@ Alla anrop kräver inloggning; skrivningar kräver `X-CSRF-TOKEN`:
 Vid skapande av pass skickas `equipmentIds` som JSON-array (manuellt) eller
 upprepade formulärfält (FIT). Okänd eller annans utrustning avvisas utan att
 passet eller kopplingarna ändras. API:t använder SI-enheter; webben visar kilometer.
-Valfri `privacy` (`private`, `followers` eller `public`) i samma JSON eller formulär sätter passets synlighet direkt; utelämnad ger användarens standardsynlighet, och Garmin-pass blir alltid privata.
+Valfri `privacy` (`private`, `followers` eller `public`) i samma JSON eller formulär sätter passets synlighet direkt; utelämnad ger användarens standardsynlighet.
 
 Passsidan visar bara kopplad utrustning och valda taggar. Knappen Redigera aktivitet
 öppnar `/app/activities/$activityId/edit`, där titel, beskrivning, taggar och utrustning ändras med gemensamma Spara och
@@ -869,7 +868,7 @@ Anslutningen följer Garmin Connect Developer Program (OAuth2 PKCE, push). Dokum
 - **Lagring:** `garmin_connections` (migrering 025) med tokens krypterade via Data Protection (`kuta.garmin-tokens.v1`). Access-token förnyas vid behov; arbetarens timvisa städning förnyar refresh-token (giltig tre månader) när mindre än 14 dagar återstår, så att avregistrering fungerar även utan ny data.
 - **Push:** Konfigurera Activity Files, Deregistrations och User Permissions att skickas till `https://kutaapp.com/api/garmin/push` i Garmins API-verktyg. Endpointen svarar `200` när aviseringarna sparats i `garmin_files` och köar jobbet `garmin_import`. Avsändaren måste ligga i Garmins IP-nät (`Garmin:VerifyPushSource`, av i Development) och callback-adresser godtas bara på `https://apis.garmin.com`. Jobbet hämtar FIT-filen (en gång, inom 24 timmar), sparar passet med källan `garmin`, Garmins aktivitetsnamn, beskrivning och enhetsnamn, och följer pulssamtycket som annan import. Andra filtyper än FIT hoppas över. Starter Access ger bara nya pass, ingen historik.
 - **Nya pass:** löppass från Garmin får senast använda aktiva sko, som i passformuläret. Garmin-pass sparas utan `reviewed_at` (migrering 026); Pass och Flöde visar ett kort med antal nya pass, länk till redigering av det senaste och "Markera som granskade", och passlistan visar etiketten Ny. Sparad redigering (`PUT /api/activities/{id}`) eller `POST /api/activities/unreviewed/dismiss` markerar passen som granskade; `GET /api/activities/unreviewed` ger `{ count, latest }` (id, titel, sport, starttid; ett enda pass visas som "Nytt pass från Garmin: titel" med Redigera och Ok, då vet jag).
-- **Synlighet:** Garmin-pass är alltid privata (constraint `activities_garmin_private`) tills Garmin fått besked om visning för andra och 30 dagar gått (avtalet §6.6, se Garmin-avsnittet i AGENTS.md). Något godkännande av Garmin krävs inte, men märkningen ska följa Garmins API Brand Guidelines.
+- **Synlighet:** Garmin-pass får standardsynligheten och kan delas som andra pass sedan 2026-12-17 (migrering 051 tog bort constraintet `activities_garmin_private`), 30 dagar efter beskedet till Garmin (avtalet §6.6, se Garmin-avsnittet i AGENTS.md). Pass som importerades före dess är kvar som privata tills ägaren ändrar dem. Märkningen ska följa Garmins API Brand Guidelines, och nya vyer som visar Garmin-data för andra anmäls till Garmin 30 dagar före lansering.
 - **Koppla från:** `DELETE /api/garmin` och Garmins avregistrering raderar råfiler, Garmin-pass, väntande filer och anslutningen. Kuta anropar Garmins `DELETE /user/registration` vid frånkoppling och kontoradering. `GET /api/garmin` ger `{ available, connected, activityExport, connectedAt }`. Exporten innehåller `garmin.json` utan tokens.
 - **Drift:** Lägg fälten `Garmin__ClientId` och `Garmin__ClientSecret` i 1Password-objektet `fly-kuta-new` innan `scripts/fly-secrets.sh` körs (`fly.secrets.tpl` refererar till dem). Utan dem visar Inställningar att anslutningen inte är tillgänglig.
 - **Vem som kan ansluta:** `Garmin__OpenToAll = 'true'` i `fly.toml` under `[env]` öppnar för alla (satt i drift). Utan den kan bara konton i `Garmin__AllowedUserIds` (kommaseparerade användar-id) ansluta. Befintliga anslutningar fortsätter ta emot data och kan alltid kopplas från. Fly sätter `Fly-Client-IP`, som IP-kontrollen kräver via `ForwardedHeaders`.
