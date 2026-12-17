@@ -89,9 +89,10 @@ public class SocialTests(KutaFactory factory) : IClassFixture<KutaFactory>
         // Garmin's guidelines want the model for every viewer, not only the owner.
         Assert.Equal("Garmin Forerunner 965", await conn.ExecuteScalarAsync<string>(
             $"select {GarminAttribution.Sql("a")} from activities a where a.id = @id", new { id, userId = viewer }, tx));
-        // Garmin activities stay private until Garmin has had 30 days' notice of showing them to others (constraint in migration 025).
         Assert.Empty((await SocialEndpoints.ReadFeedAsync(conn, viewer)).Items);
-        Assert.Null(await ActivityEndpoints.ReadDetailAsync(conn, viewer, id, ct, tx));
+        // Garmin activities follow the owner's privacy like any other activity.
+        await conn.ExecuteAsync("update activities set privacy = 'followers' where id = @id", new { id }, tx);
+        Assert.Equal("Garmin Forerunner 965", Assert.Single((await SocialEndpoints.ReadFeedAsync(conn, viewer)).Items).Attribution);
         // Without a product name, manufacturer + code is stored, which already starts with Garmin.
         await conn.ExecuteAsync("update activities set device = 'Garmin 4315' where id = @id", new { id }, tx);
         Assert.Equal("Garmin 4315", (await ActivityEndpoints.ReadDetailAsync(conn, owner, id, ct, tx))!.Attribution);

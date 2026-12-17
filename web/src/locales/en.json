@@ -4,7 +4,7 @@
     "connect": "Connect Garmin",
     "disconnect": "Disconnect Garmin",
     "description": "New activities from your Garmin watch are imported automatically. Only activities synced after connecting are imported. Heart rate is stored only with your heart rate consent.",
-    "privateForNow": "Activities from Garmin are, for now, visible only to you.",
+    "visibility": "New activities from Garmin get your default visibility.",
     "connected": "Your Garmin account is connected. New activities are imported automatically.",
     "noActivityExport": "Garmin is not sharing your activities with Kuta. Turn on activity sharing for Kuta in Garmin Connect.",
     "notAvailable": "The Garmin Connect connection is not available yet.",

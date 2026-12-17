@@ -4,7 +4,7 @@
     "connect": "Anslut Garmin",
     "disconnect": "Koppla från Garmin",
     "description": "Nya aktiviteter från din Garminklocka hämtas automatiskt. Bara aktiviteter som synkas efter anslutningen hämtas. Puls sparas bara med ditt pulssamtycke.",
-    "privateForNow": "Aktiviteter från Garmin visas tills vidare bara för dig.",
+    "visibility": "Nya aktiviteter från Garmin får din standardsynlighet.",
     "connected": "Ditt Garminkonto är anslutet. Nya aktiviteter hämtas automatiskt.",
     "noActivityExport": "Garmin delar inte dina aktiviteter med Kuta. Slå på delning av aktiviteter för Kuta i Garmin Connect.",
     "notAvailable": "Anslutning till Garmin Connect är inte tillgänglig ännu.",

@@ -172,7 +172,7 @@ public static class MeEndpoints
                 return Results.Conflict(new ApiError("Välj ett namn först.", "nameRequired"));
             if (req.ApplyToAll)
                 await conn.ExecuteAsync(new CommandDefinition(
-                    "update activities set privacy = @Privacy where user_id = @id and privacy <> @Privacy and source <> 'garmin'",
+                    "update activities set privacy = @Privacy where user_id = @id and privacy <> @Privacy",
                     new { id, req.Privacy }, tx, cancellationToken: ct));
             await tx.CommitAsync(ct);
             return Results.Ok(await LoadAsync(conn, user));
@@ -273,9 +273,9 @@ public static class MeEndpoints
     {
         var profile = await LoadProfileAsync(conn, user.GetUserId());
         var privacy = profile?.DefaultActivityPrivacy ?? "private";
-        // How many activities "apply to all" would change; Garmin activities stay private.
+        // How many activities "apply to all" would change.
         var (otherPrivacy, hasGarminData, publicProfile, avatarId) = await conn.QuerySingleAsync<(int, bool, bool, Guid?)>("""
-            select (select count(*)::int from activities where user_id = @id and privacy <> @privacy and source <> 'garmin'),
+            select (select count(*)::int from activities where user_id = @id and privacy <> @privacy),
                 exists (select 1 from activities where user_id = @id and source = 'garmin'),
                 coalesce((select public_profile from users where id = @id), false),
                 (select avatar_id from users where id = @id)

@@ -27,8 +27,7 @@ public record LeaderboardRow(Guid UserId, string DisplayName, Guid? AvatarId, do
 public record Leaderboard(DateOnly WeekStart, IReadOnlyList<LeaderboardRow> Rows, bool GarminData = false);
 
 // Groups are joined through an invite link or, for open clubs, from search; an admin approves every request. Membership never grants access to activities (the group feed shows only public ones): members see each other and a weekly leaderboard of
-// the totals each member chose to share (all own activities, also private ones, but never Garmin activities, which are
-// shown only to their owner until Garmin has had 30 days' notice of showing them to others).
+// the totals each member chose to share (all own activities, also private ones).
 public static class Groups
 {
     public const int MaxMembers = 100;
@@ -469,7 +468,7 @@ public static class Groups
         // are limited to the year of the earliest goal start, which covers every goal's first period.
         var buckets = (await conn.QueryAsync<(Guid GoalId, DateOnly Start, double Value, double Own, bool Garmin)>(new CommandDefinition($"""
             with {SharingMembers}, {SportGroups.Cte}, {SportGroups.Effective("""
-                a.user_id in (select user_id from members) and a.source <> 'garmin'
+                a.user_id in (select user_id from members)
                     and a.started_at >= (select min(date_trunc('year', starts_on::timestamp)) from group_goals
                         where group_id = @id) at time zone @timeZone
                 """)}
@@ -499,7 +498,7 @@ public static class Groups
     }
 
     const string WeekActivities = """
-        a.user_id in (select user_id from members) and a.source <> 'garmin'
+        a.user_id in (select user_id from members)
             and a.started_at >= @weekStart::timestamp at time zone @timeZone
             and a.started_at < (@weekStart + 7)::timestamp at time zone @timeZone
         """;
