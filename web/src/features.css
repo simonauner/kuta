@@ -24,8 +24,7 @@
   margin-top: 48px;
   font-size: 14px;
 }
-.feature-jumps a,
-.site-header a[aria-current] {
+.feature-jumps a {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -147,14 +146,6 @@
     align-items: flex-start;
     gap: 28px;
     padding-block: 48px;
-  }
-}
-@media (max-width: 600px) {
-  .site-header nav a:not(.login-link, [hreflang]) {
-    display: none;
-  }
-  .site-header .login-link {
-    white-space: nowrap;
   }
 }
 

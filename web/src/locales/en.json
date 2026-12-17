@@ -596,6 +596,15 @@
     "invalidPushPreferences": "Unknown notification type."
   },
   "home": "Kuta – home",
+  "publicHeader": {
+    "home": "Home",
+    "homeLabel": "Kuta – home",
+    "features": "Features",
+    "fromStrava": "From Strava",
+    "navigation": "Main navigation",
+    "otherLanguage": "Svenska",
+    "logIn": "Log in"
+  },
   "footer": {
     "version": "Version {{version}}",
     "development": "development",

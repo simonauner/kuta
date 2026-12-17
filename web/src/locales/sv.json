@@ -596,6 +596,15 @@
     "invalidPushPreferences": "Okänd notistyp."
   },
   "home": "Kuta – startsida",
+  "publicHeader": {
+    "home": "Startsida",
+    "homeLabel": "Kuta – startsida",
+    "features": "Funktioner",
+    "fromStrava": "Från Strava",
+    "navigation": "Huvudnavigation",
+    "otherLanguage": "English",
+    "logIn": "Logga in"
+  },
   "footer": {
     "version": "Version {{version}}",
     "development": "utveckling",

@@ -36,21 +36,7 @@
   </head>
   <body>
     <a class="skip-link" href="#innehall">Hoppa till innehållet</a>
-    <header class="site-header wrap">
-      <a class="wordmark" href="/" aria-label="Kuta – startsida"
-        ><picture>
-          <source media="(prefers-color-scheme: dark)" srcset="/brand/logo-light.svg" />
-          <img src="/brand/logo.svg" alt="" width="152" height="51" /> </picture
-      ></a>
-      <nav aria-label="Huvudnavigation">
-        <a class="about-link" href="#pa-vag">Funktioner</a>
-        <a class="data-link" href="#dina-data">Data i Sverige</a>
-        <a class="language-link" href="/en" lang="en" hreflang="en"
-          ><img src="/flags/gb.svg" alt="English" width="32" height="16"
-        /></a>
-        <a class="login-link" href="/app">Logga in</a>
-      </nav>
-    </header>
+    <!--kuta-header-->
     <main id="innehall">
       <section class="hero" aria-labelledby="hero-title">
         <img
@@ -103,48 +89,12 @@
             </div>
           </div>
         </figure>
-        <span class="hero-coordinate" aria-hidden="true">UT OCH KUTA</span>
       </section>
       <section class="features wrap" id="pa-vag" aria-labelledby="features-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">ALLT PÅ ETT STÄLLE.</p>
-            <h2 id="features-title">Dina pass.<br />Hela bilden.</h2>
-          </div>
-          <p>
-            Ta med dig historiken, se hur du utvecklas och träna tillsammans med andra. Allt som
-            räknas fram ur din egen träning ingår.
-          </p>
-        </div>
-        <p class="features-overview-link">
-          <a class="button" href="/features">Se alla funktioner</a>
-        </p>
-        <article class="feature feature-run" aria-labelledby="passes-title">
-          <div class="feature-copy">
-            <p class="feature-index">01 / FLYTTA HIT</p>
-            <h3 id="passes-title">Ta med dig allt.</h3>
-            <p>
-              Ladda upp ditt Strava-arkiv som ZIP så följer passen med, med beskrivningar, taggar
-              och skor. Koppla din klocka så kommer nya pass in automatiskt, eller lägg till
-              FIT-filer och logga pass manuellt. <a href="/strava">Så flyttar du från Strava</a>.
-            </p>
-            <p class="feature-tag">Hela historiken, från första passet.</p>
-          </div>
-          <figure class="product-shot landing-import">
-            <img
-              src="/images/features/strava-import.webp"
-              alt="Strava-import i Kuta som pågår: 453 av 1578 aktiviteter bearbetade, 441 importerade och 12 dubbletter"
-              width="2064"
-              height="1263"
-              loading="lazy"
-            />
-            <figcaption>Strava-import i appen.</figcaption>
-          </figure>
-        </article>
+        <h2 id="features-title" class="visually-hidden">Funktioner</h2>
         <div class="feature-pair">
           <article class="feature feature-analysis" aria-labelledby="analysis-title">
             <div class="feature-copy">
-              <p class="feature-index">02 / DIN ANALYS</p>
               <h3 id="analysis-title">Analys som inte<br />kostar extra.</h3>
               <p>
                 Personbästa och årsbästa, prognos inför nästa lopp, form och kondition och statistik
@@ -187,8 +137,7 @@
           </article>
           <article class="feature feature-stats" aria-labelledby="stats-title">
             <div class="feature-copy">
-              <p class="feature-index">03 / DINA MÅL</p>
-              <h3 id="stats-title">Du kommer<br />någonstans.</h3>
+              <h3 id="stats-title">Mål och framsteg</h3>
               <p>
                 Sätt mål för distans, träningstid eller antal pass. Följ dina framsteg, fira
                 uppnådda mål och bygg en vana vecka för vecka.
@@ -229,9 +178,8 @@
             </figure>
           </article>
         </div>
-        <article class="feature feature-run feature-profile" aria-labelledby="profile-title">
+        <article class="feature feature-run" aria-labelledby="profile-title">
           <div class="feature-copy">
-            <p class="feature-index">04 / TRÄNA MED ANDRA</p>
             <h3 id="profile-title">Följ dina<br />löparvänner.</h3>
             <p>
               Följ vänner och se deras pass i flödet. Profilen visar året i en kalender med en ruta
@@ -271,6 +219,27 @@
               </div>
             </div>
             <figcaption>Din profil i appen.</figcaption>
+          </figure>
+        </article>
+        <article class="feature feature-run" aria-labelledby="passes-title">
+          <div class="feature-copy">
+            <h3 id="passes-title">Flytta hit</h3>
+            <p>
+              Ladda upp ditt Strava-arkiv som ZIP så följer passen med, med beskrivningar, taggar
+              och skor. Koppla din klocka så kommer nya pass in automatiskt, eller lägg till
+              FIT-filer och logga pass manuellt. <a href="/strava">Så flyttar du från Strava</a>.
+            </p>
+            <p class="feature-tag">Hela historiken, från första passet.</p>
+          </div>
+          <figure class="product-shot landing-import">
+            <img
+              src="/images/features/strava-import.webp"
+              alt="Strava-import i Kuta som pågår: 453 av 1578 aktiviteter bearbetade, 441 importerade och 12 dubbletter"
+              width="2064"
+              height="1263"
+              loading="lazy"
+            />
+            <figcaption>Strava-import i appen.</figcaption>
           </figure>
         </article>
         <div class="features-more">
