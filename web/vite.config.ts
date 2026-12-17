@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Footer } from './src/components/footer.tsx'
+import { PublicHeader } from './src/components/public-header.tsx'
 import en from './src/locales/en.json' with { type: 'json' }
 import sv from './src/locales/sv.json' with { type: 'json' }
 import tailwindcss from '@tailwindcss/vite'
@@ -125,14 +126,24 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
-        name: 'public-footer',
-        transformIndexHtml: (html, { path }) => {
-          const language = path.startsWith('/en/') ? 'en' : 'sv'
-          const labels = language === 'en' ? en.footer : sv.footer
-          return html.replace(
-            '<!--kuta-footer-->',
-            renderToStaticMarkup(createElement(Footer, { variant: 'public', labels, language })),
-          )
+        name: 'public-header-footer',
+        transformIndexHtml: (html, { path: htmlPath }) => {
+          const language = htmlPath.startsWith('/en/') ? 'en' : 'sv'
+          const locale = language === 'en' ? en : sv
+          const page = path.basename(htmlPath, '.html')
+          return html
+            .replace(
+              '<!--kuta-header-->',
+              renderToStaticMarkup(
+                createElement(PublicHeader, { labels: locale.publicHeader, language, page }),
+              ),
+            )
+            .replace(
+              '<!--kuta-footer-->',
+              renderToStaticMarkup(
+                createElement(Footer, { variant: 'public', labels: locale.footer, language }),
+              ),
+            )
         },
       },
       {

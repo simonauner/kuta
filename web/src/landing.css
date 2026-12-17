@@ -179,6 +179,15 @@ h1 em {
 .login-link:hover {
   background: color-mix(in oklch, var(--primary) 90%, transparent);
 }
+.site-header a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 600px) {
+  .site-header nav a:not(.login-link, [hreflang]) {
+    display: none;
+  }
+}
 .hero-actions {
   display: flex;
   align-items: center;
@@ -461,10 +470,6 @@ h3 {
   }
   .site-header nav {
     gap: 15px;
-  }
-  .about-link,
-  .data-link {
-    display: none;
   }
   .wordmark img {
     width: 132px;
